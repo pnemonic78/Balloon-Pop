@@ -8,7 +8,6 @@ import pnemonic.balloon_pop.sound.SoundManager
 import pnemonic.balloon_pop.wallpaper.BalloonPopWallpaperManager
 import java.text.NumberFormat
 
-
 class AndroidPlatform : Platform {
     override val os: String = "android"
     override val haptic: HapticManager = HapticManager

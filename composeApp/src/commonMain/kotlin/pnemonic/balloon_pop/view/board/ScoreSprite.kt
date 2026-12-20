@@ -17,6 +17,7 @@ import pnemonic.balloon_pop.view.previewColor
 import pnemonic.balloon_pop.view.previewHeightDp
 import pnemonic.balloon_pop.view.previewWidthDp
 import pnemonic.compose.toPx
+import kotlin.time.Duration.Companion.milliseconds
 import pnemonic.balloon_pop.drawable.Trophy as ScoreImage
 import pnemonic.balloon_pop.view.board.Score as ScoreView
 
@@ -30,7 +31,7 @@ fun ScoreSprite(tool: Score, onUse: ToolCallback, boardSize: Size) {
 
     LaunchedEffect(tool) {
         tool.show()
-        delay(1500)
+        delay(1500.milliseconds)
         onUse(tool)
     }
 }

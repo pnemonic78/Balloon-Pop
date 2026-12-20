@@ -20,7 +20,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import pnemonic.balloon_pop.R
+import pnemonic.balloon_pop.app.R
 
 /**
  * Balloon Pop wallpaper service.
@@ -42,7 +42,7 @@ class BalloonPopWallpaperService : WallpaperService(), ViewModelStoreOwner {
      * Balloon Pop wallpaper engine.
      */
     inner class BalloonPopWallpaperEngine(
-        private val context: Context,
+        context: Context,
         viewModelStoreOwner: ViewModelStoreOwner
     ) : Engine(), LifecycleOwner, SavedStateRegistryOwner {
         private val viewLifecycleDispatcher = EngineLifecycleDispatcher(this)

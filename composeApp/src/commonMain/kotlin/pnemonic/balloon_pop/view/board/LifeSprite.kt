@@ -16,6 +16,7 @@ import pnemonic.balloon_pop.view.previewColor
 import pnemonic.balloon_pop.view.previewHeightDp
 import pnemonic.balloon_pop.view.previewWidthDp
 import pnemonic.compose.toPx
+import kotlin.time.Duration.Companion.seconds
 import pnemonic.balloon_pop.drawable.LifeHas as LifeImage
 
 @Composable
@@ -24,7 +25,7 @@ fun LifeSprite(tool: ExtraLife, onUse: ToolCallback, boardSize: Size) {
 
     LaunchedEffect(tool) {
         tool.show()
-        delay(1000)
+        delay(1.seconds)
         onUse(tool)
     }
 }

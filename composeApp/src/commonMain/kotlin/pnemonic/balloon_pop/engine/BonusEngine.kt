@@ -20,6 +20,7 @@ import pnemonic.half
 import pnemonic.remove
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.time.Duration.Companion.milliseconds
 
 class BonusEngine(
     private val callback: EngineCallback,
@@ -239,7 +240,7 @@ class BonusEngine(
 
         if (jobHide == null) {
             jobHide = coroutineScope.launch {
-                delay(DURATION_POP)
+                delay(DURATION_POP.milliseconds)
                 // Hide the tool to pop again.
                 tool.hide()
                 if (tool.hits <= 0) {

@@ -1,34 +1,41 @@
+import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidKotlinMultiplatformLibrary)
-    alias(libs.plugins.androidLint)
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.multiplatform.library)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
-
-    // Target declarations - add or remove as needed below. These define
-    // which platforms this KMP module supports.
-    // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
-    androidLibrary {
+    android {
         namespace = "pnemonic.feedback"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
-
-        experimentalProperties["android.experimental.kmp.enableAndroidResources"] = true
+        androidResources {
+            enable = true
+        }
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-        iosX64(),
-    ).forEach {
-        it.binaries.framework {
-            baseName = "hapticKit"
-            isStatic = true
+    if (Os.isFamily(Os.FAMILY_MAC)) {
+        listOf(
+            iosArm64(),
+            iosSimulatorArm64(),
+            iosX64(),
+        ).forEach {
+            it.binaries.framework {
+                baseName = "hapticKit"
+                isStatic = true
+            }
         }
     }
 
@@ -67,17 +74,10 @@ kotlin {
             implementation(libs.androidx.startup.runtime)
         }
 
-        iosMain.dependencies {
-        }
-
-        jvmMain.dependencies {
-        }
-
         webMain.dependencies {
             implementation(libs.kotlinx.browser)
         }
     }
-
 }
 
 compose.resources {

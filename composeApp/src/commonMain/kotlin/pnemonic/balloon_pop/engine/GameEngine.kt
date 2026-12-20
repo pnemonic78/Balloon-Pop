@@ -33,6 +33,7 @@ import pnemonic.removeAll
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 open class GameEngine(private val coroutineScope: CoroutineScope) : EngineCallback {
     protected val boardsFlow = MutableStateFlow(Board())
@@ -350,7 +351,7 @@ open class GameEngine(private val coroutineScope: CoroutineScope) : EngineCallba
             notifyFeedback(Feedback.Sound(balloon.prize.sound))
         }
         coroutineScope.launch {
-            delay(DELAY_DEAD_REMOVE)
+            delay(DELAY_DEAD_REMOVE.milliseconds)
             popped.add(balloon)
         }
     }

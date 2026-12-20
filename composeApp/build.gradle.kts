@@ -1,34 +1,47 @@
+import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.composeHotReload)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.multiplatform.library)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.compose.hotReload)
 }
 
-val versionMajor = project.properties["APP_VERSION_MAJOR"].toString().toInt()
-val versionMinor = project.properties["APP_VERSION_MINOR"].toString().toInt()
-val versionBuild = project.properties["APP_VERSION_BUILD"].toString().toInt()
+val versionMajor = project.property("APP_VERSION_MAJOR").toString().toInt()
+val versionMinor = project.property("APP_VERSION_MINOR").toString().toInt()
+val versionBuild = project.property("APP_VERSION_BUILD").toString().toInt()
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "pnemonic.balloon_pop"
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        androidResources {
+            enable = true
+        }
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-        iosX64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
+    if (Os.isFamily(Os.FAMILY_MAC)) {
+        listOf(
+            iosArm64(),
+            iosSimulatorArm64(),
+            iosX64(),
+        ).forEach { iosTarget ->
+            iosTarget.binaries.framework {
+                baseName = "ComposeApp"
+                isStatic = true
+            }
         }
     }
 
@@ -46,18 +59,12 @@ kotlin {
     }
 
     sourceSets {
-        androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.lifecycle.service)
-            implementation(libs.androidx.startup.runtime)
-        }
         commonMain.dependencies {
+            api(projects.feedback)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.bundles.compose)
-            implementation(libs.kotlin.reflect)
-            implementation(libs.settings)
-            implementation(projects.feedback)
+            api(libs.bundles.compose)
+            api(libs.settings)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -67,51 +74,10 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
         }
-    }
-}
-
-android {
-    namespace = "pnemonic.balloon_pop"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        applicationId = "pnemonic.balloon_pop"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = (versionMajor * 100 + versionMinor) * 1000 + versionBuild
-        versionName = "${versionMajor}.${versionMinor}.${versionBuild}"
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        webMain.dependencies {
+            implementation(libs.kotlinx.browser)
         }
     }
-    signingConfigs {
-        create("release") {
-            storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
-            storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
-            keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
-            keyPassword = project.properties["RELEASE_KEY_PASSWORD"] as String
-        }
-    }
-    buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-        }
-        release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs["release"]
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-}
-
-dependencies {
-    debugImplementation(libs.compose.ui)
-    debugImplementation(libs.compose.ui.tooling)
 }
 
 compose.desktop {

@@ -21,7 +21,10 @@ object BalloonPopWallpaperManager {
             val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
                 .putExtra(
                     WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                    ComponentName(context, BalloonPopWallpaperService::class.java)
+                    ComponentName(
+                        context.packageName,
+                        "pnemonic.balloon_pop.wallpaper.BalloonPopWallpaperService"
+                    )
                 )
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
